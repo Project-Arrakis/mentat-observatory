@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-09
+
 ### Added (2026-12-09)
 
 - **Releases follow the organization's one release scheme (Requirement 34)** (#61). `VERSION` holds the target `X.Y.Z` and never a stage; the stage (`-beta.N`, `-rc.N`) lives only in the tag, so a final `vX.Y.Z` is the same commit as its last accepted `-rc.N`. `lib/release_check.py` is the tag check, the pre-tag check, the release notes (the dated `## [X.Y.Z] - date` section of this file), the check-run gate and the lookup of the candidate behind a final; `.github/workflows/release.yml` verifies the tag, creates the release as a draft and publishes a candidate as a pre-release that is not Latest and a final as Latest; `install.sh --tag` (with `lib/verify-release.sh`) checks that the checkout is exactly that annotated release tag, on `main`, with no changed file, and production takes a final tag only. Their tests run in the existing bats job. See `docs/RELEASING.md`. No tag, release or repository setting is made by this change.
