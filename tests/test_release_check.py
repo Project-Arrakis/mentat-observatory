@@ -136,6 +136,15 @@ class ReleaseCheck(unittest.TestCase):
         self.assertTrue(any("already exists" in p for p in self.problems("v0.1.0-beta.1", pre_tag=True)))
         self.assertEqual(self.problems("v0.1.0-beta.2", pre_tag=True), [])
 
+    def test_text_that_is_not_in_the_windows_code_page_is_read_as_utf8(self):
+        with open(os.path.join(self.dir, "CHANGELOG.md"), "wb") as f:
+            f.write(("# Changelog" + chr(10) + chr(10) + "## [0.1.0] - 2026-12-10" + chr(10) + chr(10) + "- a check mark " + chr(0x2713) + " and a dash " + chr(0x2014) + " and " + chr(0xe9) + chr(10)).encode("utf-8"))
+        self.commit("non-ascii changelog")
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        self.assertEqual(self.problems("v0.1.0-rc.1", pre_tag=True), [])
+        _, out, _ = release_check.git(self.dir, "show", "HEAD:CHANGELOG.md")
+        self.assertIn(chr(0x2713), out)
+
     def test_an_empty_changelog_section_is_refused(self):
         self.write("CHANGELOG.md", "# Changelog\n\n## Unreleased\n\n## [0.1.0] - 2026-12-10\n\n## [0.0.9] - 2026-12-01\n\n- older\n")
         self.commit("empty section")
