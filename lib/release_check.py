@@ -36,7 +36,7 @@ def parse_tag(tag):
 
 
 def git(repo, *args):
-    done = subprocess.run(["git", "-C", repo] + list(args), capture_output=True, text=True)
+    done = subprocess.run(["git", "-C", repo] + list(args), capture_output=True, text=True, encoding="utf-8", errors="replace")
     return done.returncode, done.stdout.strip(), done.stderr.strip()
 
 
