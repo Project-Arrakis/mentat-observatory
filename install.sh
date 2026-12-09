@@ -7,11 +7,22 @@
 # an explicit, reviewed `crontab -e` paste is safer than a script silently
 # mutating the user's crontab. Idempotent re-runs are safe.
 #
-# Usage: bash install.sh
+# Usage: bash install.sh [--tag vX.Y.Z[-rc.N]] [--target prod|test]
+#   --tag     check that this checkout is exactly that annotated release tag, on main, with no changed file (lib/verify-release.sh)
+#             before anything is installed; production (the default target) takes a final tag only. See docs/RELEASING.md.
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+TAG=""
+TARGET=prod
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --tag) [ "$#" -ge 2 ] || { echo "install.sh: --tag needs a release tag" >&2; exit 2; }; TAG=$2; shift 2 ;;
+    --target) [ "$#" -ge 2 ] || { echo "install.sh: --target needs prod or test" >&2; exit 2; }; TARGET=$2; shift 2 ;;
+    *) echo "install.sh: unknown argument $1" >&2; exit 2 ;;
+  esac
+done
 BIN_DIR="${HOME}/.local/bin"
 GREEN='\033[0;32m'; RED='\033[0;31m'; YELLOW='\033[1;33m'; NC='\033[0m'
 
@@ -36,6 +47,14 @@ if command -v gh >/dev/null 2>&1; then
   else
     echo -e "  ${YELLOW}WARN:${NC} gh is not authenticated — run 'gh auth login' before relying on cron jobs"
   fi
+fi
+
+echo
+echo "--- Checking the release ---"
+if [ -n "$TAG" ]; then
+  sh "${SCRIPT_DIR}/lib/verify-release.sh" --target "$TARGET" "$TAG" "$SCRIPT_DIR" || exit 1
+else
+  echo -e "  ${YELLOW}WARN:${NC} no --tag given: this install is not checked against a release (docs/RELEASING.md)"
 fi
 
 echo
