@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (2026-12-09)
+
+- **Releases follow the organization's one release scheme (Requirement 34)** (#61). `VERSION` holds the target `X.Y.Z` and never a stage; the stage (`-beta.N`, `-rc.N`) lives only in the tag, so a final `vX.Y.Z` is the same commit as its last accepted `-rc.N`. `lib/release_check.py` is the tag check, the pre-tag check, the release notes (the dated `## [X.Y.Z] - date` section of this file), the check-run gate and the lookup of the candidate behind a final; `.github/workflows/release.yml` verifies the tag, creates the release as a draft and publishes a candidate as a pre-release that is not Latest and a final as Latest; `install.sh --tag` (with `lib/verify-release.sh`) checks that the checkout is exactly that annotated release tag, on `main`, with no changed file, and production takes a final tag only. Their tests run in the existing bats job. See `docs/RELEASING.md`. No tag, release or repository setting is made by this change.
+
 ### Added (2026-10-21)
 
 - **`validate-and-report.sh` now alerts when it aborts (#52, covers #12).** An `EXIT` trap records the current step and exit code and posts one Discord alert per distinct (step, exit) pair; a complete run clears the state (`~/.cache/acp-ops-monitor/abort-state.txt`) and sends nothing. Before this, #50 left the validator dead for 5 days with only a truncated `cron.log`. Includes the pre-flight `gh auth` failure (a timeout there is reported as a timeout, not as bad credentials). The trap is installed before any `source`, an `ERR` trap records the failing line so different failures inside one long step each alert, and the same abort is re-alerted every 6 h (`ACP_ABORT_REALERT_SECS`) because the notifier fails open. Not covered: a hung run or a SIGKILL (tracked in #57). Layer 3 review findings: #55. Operator-visible: a new red "ACP Validation — aborted" Discord message on abnormal exit. Docs reviewed: this file; README unaffected.

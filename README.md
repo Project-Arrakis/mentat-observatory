@@ -115,6 +115,10 @@ CI runs the full test and lint suite automatically on every push/PR (see
 `.github/workflows/ci.yml`); `.pre-commit-config.yaml` runs the same checks
 locally for parity.
 
+## Releases
+
+Versions, tags and releases follow the organization's release requirement (Requirement 34): SemVer, annotated `vX.Y.Z` tags, candidates `-beta.N` and `-rc.N`, and a final that is the same commit as the last accepted `-rc.N`. `VERSION` holds the target version, `lib/release_check.py` checks a tag, and `.github/workflows/release.yml` creates the GitHub release when a tag is pushed. Production installs a final tag only (`bash install.sh --tag vX.Y.Z`). The details are in [docs/RELEASING.md](docs/RELEASING.md).
+
 ## Incident History
 
 On 2026-07-22, the fork-sync logic in `validate-and-report.sh` triggered a
