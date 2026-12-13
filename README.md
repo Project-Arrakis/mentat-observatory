@@ -147,3 +147,7 @@ merged commit, upstream unchanged) as a permanent test case.
 
 - [`compliance/README.md`](compliance/README.md) — SOC 2 control tracking status for this repo
 - [`docs/security-checklist.md`](docs/security-checklist.md) — pre-submission security checklist template, adapted for this ecosystem's Discord bot/adapter work
+
+## Credits
+
+mentat-observatory is part of [Project Arrakis](https://github.com/Project-Arrakis), created and maintained by Dark Dante ([yacketrj](https://github.com/yacketrj)) with contributions from the community. Please credit Dark Dante (yacketrj - Project Arrakis) as the original developer when sharing or redistributing the project, and when you use any part of its code or tooling in your own project.
